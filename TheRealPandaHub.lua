@@ -274,18 +274,14 @@ function Library.ApplyPalette(themeName, root)
 	if not root then
 		return
 	end
-	local props = { "BackgroundColor3", "TextColor3", "ImageColor3", "PlaceholderColor3", "ScrollBarImageColor3", "Color" }
 	for _, inst in ipairs(root:GetDescendants()) do
-		for _, prop in ipairs(props) do
-			local ok, value = pcall(function()
-				return inst[prop]
-			end)
-			if ok and typeof(value) == "Color3" then
-				for _, change in ipairs(changes) do
-					if value == change[1] then
-						inst[prop] = change[2]
-						break
-					end
+		local prop = (inst:IsA("GuiObject") and "BackgroundColor3") or (inst:IsA("UIStroke") and "Color")
+		if prop then
+			local value = inst[prop]
+			for _, change in ipairs(changes) do
+				if value == change[1] then
+					inst[prop] = change[2]
+					break
 				end
 			end
 		end
