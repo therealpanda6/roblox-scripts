@@ -247,13 +247,50 @@ local Theme = {
 }
 
 Library.Themes = {
-	Violet = { Color3.fromRGB(255, 255, 255), Color3.fromRGB(200, 200, 200) },
-	Rose = { Color3.fromRGB(235, 235, 235), Color3.fromRGB(180, 180, 180) },
-	Emerald = { Color3.fromRGB(245, 245, 245), Color3.fromRGB(210, 210, 210) },
-	Sunset = { Color3.fromRGB(220, 220, 220), Color3.fromRGB(170, 170, 170) },
-	Ice = { Color3.fromRGB(255, 255, 255), Color3.fromRGB(225, 225, 225) },
+	Mono = { Color3.fromRGB(125, 125, 125), Color3.fromRGB(165, 165, 165) },
+	Violet = { Color3.fromRGB(124, 96, 246), Color3.fromRGB(98, 146, 246) },
+	Rose = { Color3.fromRGB(228, 92, 136), Color3.fromRGB(238, 142, 102) },
+	Emerald = { Color3.fromRGB(54, 190, 134), Color3.fromRGB(64, 158, 228) },
+	Sunset = { Color3.fromRGB(232, 106, 72), Color3.fromRGB(224, 68, 124) },
+	Ice = { Color3.fromRGB(96, 178, 238), Color3.fromRGB(154, 132, 236) },
 }
-Library.ThemeNames = { "Violet", "Rose", "Emerald", "Sunset", "Ice" }
+Library.ThemeNames = { "Mono", "Violet", "Rose", "Emerald", "Sunset", "Ice" }
+
+function Library.ApplyPalette(themeName, root)
+	local t = Library.Themes[themeName]
+	if not t then
+		return
+	end
+	local shades = { Background = 10, Sidebar = 16, Surface = 22, Element = 32, ElementHover = 46, Stroke = 90, Off = 65 }
+	local changes = {}
+	for key, g in pairs(shades) do
+		local color = Color3.fromRGB(g, g, g)
+		if themeName ~= "Mono" then
+			color = color:Lerp(t[1], 0.16)
+		end
+		table.insert(changes, { Theme[key], color })
+		Theme[key] = color
+	end
+	if not root then
+		return
+	end
+	local props = { "BackgroundColor3", "TextColor3", "ImageColor3", "PlaceholderColor3", "ScrollBarImageColor3", "Color" }
+	for _, inst in ipairs(root:GetDescendants()) do
+		for _, prop in ipairs(props) do
+			local ok, value = pcall(function()
+				return inst[prop]
+			end)
+			if ok and typeof(value) == "Color3" then
+				for _, change in ipairs(changes) do
+					if value == change[1] then
+						inst[prop] = change[2]
+						break
+					end
+				end
+			end
+		end
+	end
+end
 Library.EffectNames = { "None", "Snow", "Rain", "Sakura", "Stars", "Embers", "Bubbles", "Fireflies" }
 
 local TabIcons = {
@@ -455,6 +492,7 @@ function Library:CreateWindow(o)
 	local name = o.Name or "theRealPandaHub"
 	local subtitle = o.Subtitle or "premium"
 	local themePair = Library.Themes[o.Theme or "Violet"] or Library.Themes.Violet
+	Library.ApplyPalette(o.Theme or "Violet")
 	local accent = o.Accent or themePair[1]
 	local accent2 = o.Accent2 or themePair[2]
 	local toggleKey = o.ToggleKey or Enum.KeyCode.RightShift
@@ -852,7 +890,7 @@ function Library:CreateWindow(o)
 		Text = "TP",
 		Font = Enum.Font.GothamBold,
 		TextSize = 11,
-		TextColor3 = Color3.new(0, 0, 0),
+		TextColor3 = Color3.new(1, 1, 1),
 		Parent = logo,
 	}), 999)
 
@@ -1477,6 +1515,7 @@ function Library:CreateWindow(o)
 		local t = Library.Themes[themeName]
 		if t then
 			Window.ThemeName = themeName
+			Library.ApplyPalette(themeName, Window.Gui)
 			Window:SetAccent(t[1], t[2])
 		end
 	end
@@ -1759,7 +1798,7 @@ function Library:CreateWindow(o)
 					Text = o2.Name or "Button",
 					Font = Theme.FontBold,
 					TextSize = 13,
-					TextColor3 = Color3.new(0, 0, 0),
+					TextColor3 = Color3.new(1, 1, 1),
 					TextXAlignment = Enum.TextXAlignment.Center,
 					Parent = f,
 				})
@@ -1850,7 +1889,7 @@ function Library:CreateWindow(o)
 				local t = animate and 0.18 or 0
 				if state then
 					tween(trackFill, t, { BackgroundTransparency = 0 })
-					tween(knob, t, { Position = UDim2.new(1, -17, 0.5, -7), BackgroundColor3 = Color3.new(0, 0, 0) })
+					tween(knob, t, { Position = UDim2.new(1, -17, 0.5, -7), BackgroundColor3 = Color3.new(1, 1, 1) })
 				else
 					tween(trackFill, t, { BackgroundTransparency = 1 })
 					tween(knob, t, { Position = UDim2.new(0, 3, 0.5, -7), BackgroundColor3 = Theme.SubText })
@@ -89672,7 +89711,7 @@ function RK.Hub_Main(__up)
         local mainWindow = ctx.createWindow(ctx.targetCFrame_516, {
             Name = "TheRealPandaHub",
             Subtitle = "Blox Fruits",
-            Theme = "Ice",
+            Theme = "Mono",
             ToggleKey = Enum.KeyCode.LeftControl,
             Effects = false,
         })
